@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TechFix Pro Chile | Recepción</title>
+    
+    <!-- Configuración PWA (Para que funcione como App) -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="TechFix">
+    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/3659/3659899.png">
+
+    <!-- Librerías Externas -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        .card { background: white; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); padding: 20px; margin-bottom: 15px; border: 1px solid #e5e7eb; }
+        .section-title { font-size: 1rem; font-weight: 700; color: #1e40af; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .chk-label { display: flex; align-items: center; gap: 10px; padding: 10px; background: #f8fafc; border-radius: 8px; font-size: 0.85rem; cursor: pointer; transition: background 0.2s; border: 1px solid #f1f5f9; }
+        .chk-label:active { background: #e2e8f0; }
+        input[type="checkbox"] { width: 18px; height: 18px; accent-color: #1e40af; }
+    </style>
+</head>
+<body class="bg-slate-50 p-2 md:p-6">
+
+    <div class="max-w-4xl mx-auto">
+        <!-- HEADER -->
+        <header class="bg-blue-800 text-white p-6 rounded-2xl mb-6 shadow-lg flex justify-between items-center">
+            <div>
+                <h1 class="text-xl md:text-2xl font-bold italic">TECHFIX PRO CHILE</h1>
+                <p class="text-blue-200 text-xs">Sistema de Recepción Técnica de Equipos</p>
+            </div>
+            <div class="text-right hidden md:block">
+                <p id="fechaApp" class="text-sm font-mono"></p>
+            </div>
+        </header>
+
+        <!-- 1. CLIENTE -->
+        <div class="card">
+            <h2 class="section-title">👤 Datos del Cliente</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 mb-1">Tipo de Cliente</label>
+                    <select id="tipoCliente" class="w-full p-3 bg-slate-50 border rounded-lg" onchange="actualizarTipoCliente()">
+                        <option value="Particular">Particular</option>
+                        <option value="Empresa">Empresa (Factura)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 mb-1">Nombre / Razón Social</label>
+                    <input type="text" id="nombre" class="w-full p-3 bg-slate-50 border rounded-lg" placeholder="Ej: Juan Pérez">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 mb-1">RUT</label>
+                    <input type="text" id="rut" class="w-full p-3 bg-slate-50 border rounded-lg" placeholder="12.345.678-9">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 mb-1">WhatsApp</label>
+                    <input type="tel" id="whatsapp" class="w-full p-3 bg-slate-50 border rounded-lg" placeholder="+56912345678">
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. DISPOSITIVO -->
+        <div class="card">
+            <h2 class="section-title">📱 Información del Equipo</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="col-span-1">
+                    <label class="block text-xs font-bold text-gray-500 mb-1">Marca</label>
+                    <input list="marcas" id="marca" class="w-full p-3 bg-slate-50 border rounded-lg" placeholder="Apple, Samsung...">
+                    <datalist id="marcas">
+                        <option value="Apple"><option value="Samsung"><option value="Xiaomi"><option value="Huawei">
+                        <option value="Motorola"><option value="Oppo"><option value="Lenovo"><option value="HP">
+                        <option value="Dell"><option value="ASUS">
+                    </datalist>
+                </div>
+                <div class="col-span-1">
+                    <label class="block text-xs font-bold text-gray-500 mb-1">Modelo</label>
+                    <input type="text" id="modelo" class="w-full p-3 bg-slate-50 border rounded-lg" placeholder="Ej: iPhone 15">
+                </div>
+                <div class="col-span-2">
+                    <label class="block text-xs font-bold text-gray-500 mb-1">Serial / IMEI</label>
+                    <input type="text" id="serial" class="w-full p-3 bg-slate-50 border rounded-lg" placeholder="IMEI o S/N">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 mb-1">% Batería</label>
+                    <input type="number" id="bateria" class="w-full p-3 bg-blue-50 border-blue-200 border rounded-lg font-bold text-center" value="50">
+                </div>
+                <div class="col-span-1">
+                    <label class="block text-xs font-bold text-gray-500 mb-1">Pieza Cambiada</label>
+                    <select id="piezaCambiada" class="w-full p-3 bg-yellow-50 border-yellow-200 border rounded-lg">
+                        <option value="Ninguna">Ninguna</option>
+                        <option value="Pantalla">Pantalla</option>
+                        <option value="Batería">Batería</option>
+                        <option value="Puerto Carga">Puerto Carga</option>
+                        <option value="Varios">Varios</option>
+                    </select>
+                </div>
+                <div class="col-span-2">
+                    <label class="block text-xs font-bold text-gray-500 mb-1">Color del Equipo</label>
+                    <input type="text" id="color" class="w-full p-3 bg-slate-50 border rounded-lg">
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. CHECKLIST AVANZADO -->
+        <div class="card">
+            <h2 class="section-title">🔍 Checklist de Inspección</h2>
+            
+            <p class="text-[10px] font-bold text-gray-400 uppercase mb-2">Estado Físico y Botones</p>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-2 mb-4">
+                <label class="chk-label"><input type="checkbox" class="chk" value="Pantalla Trizada"> Pantalla Trizada</label>
+                <label class="chk-label"><input type="checkbox" class="chk" value="Chasis Doblado"> Chasis Doblado</label>
+                <label class="chk-label"><input type="checkbox" class="chk" value="Sensor Humedad OK"> Sensor Humedad</label>
+                <label class="chk-label"><input type="checkbox" class="chk" value="Botón Power OK"> Botón Power</label>
+                <label class="chk-label"><input type="checkbox" class="chk" value="Botones Vol OK"> Botones Vol.</label>
+                <label class="chk-label"><input type="checkbox" class="chk" value="Tornillos OK"> Tornillos OK</label>
+            </div>
+
+            <p class="text-[10px] font-bold text-gray-400 uppercase mb-2">Funciones Internas</p>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
+                <label class="chk-label"><input type="checkbox" class="chk" value="Carga OK"> Puerto Carga</label>
+                <label class="chk-label"><input type="checkbox" class="chk" value="Cámaras OK"> Cámaras (F/T)</label>
+                <label class="chk-label"><input type="checkbox" class="chk" value="FaceID/Huella OK"> Biometría</label>
+                <label class="chk-label"><input type="checkbox" class="chk" value="Wifi OK"> Wifi/BT</label>
+                <label class="chk-label"><input type="checkbox" class="chk" value="Mic/Parlante OK"> Audio/Mic</label>
+                <label class="chk-label"><input type="checkbox" class="chk" value="Señal/SIM OK"> Señal SIM</label>
+            </div>
+        </div>
+
+        <!-- 4. NOTAS -->
+        <div class="card">
+            <h2 class="section-title">📝 Diagnóstico Inicial</h2>
+            <div class="space-y-4">
+                <textarea id="falla" class="w-full p-3 bg-slate-50 border rounded-lg h-20" placeholder="Falla que reporta el cliente..."></textarea>
+                <textarea id="notas" class="w-full p-3 bg-slate-50 border rounded-lg h-20 border-dashed" placeholder="Notas técnicas internas..."></textarea>
+            </div>
+        </div>
+
+        <!-- ACCIONES -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-12">
+            <button onclick="generarPDF('cliente')" class="bg-blue-600 text-white p-4 rounded-xl font-bold shadow-blue-200 shadow-lg">📄 PDF CLIENTE</button>
+            <button onclick="generarPDF('tecnico')" class="bg-slate-800 text-white p-4 rounded-xl font-bold shadow-lg">🛠️ HOJA TALLER</button>
+            <button onclick="enviarWhatsApp()" class="bg-green-600 text-white p-4 rounded-xl font-bold shadow-green-200 shadow-lg">🟢 WHATSAPP</button>
+        </div>
+    </div>
+
+    <script>
+        // Fecha automática
+        document.getElementById('fechaApp').innerText = new Date().toLocaleString('es-CL');
+
+        function actualizarTipoCliente() {
+            const tipo = document.getElementById('tipoCliente').value;
+            document.getElementById('rut').placeholder = tipo === 'Empresa' ? "RUT Empresa" : "RUT Cliente";
+        }
+
+        function obtenerChecks() {
+            let seleccionados = [];
+            document.querySelectorAll('.chk:checked').forEach(i => seleccionados.push(i.value));
+            return seleccionados.length > 0 ? seleccionados.join(", ") : "Sin observaciones visuales";
+        }
+
+        function generarPDF(destino) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            const folio = "ID-" + Math.floor(Math.random() * 89999 + 10000);
+            
+            // Encabezado Estético
+            doc.setFillColor(30, 64, 175);
+            doc.rect(0, 0, 210, 40, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(22);
+            doc.text("ORDEN DE SERVICIO TÉCNICO", 15, 20);
+            doc.setFontSize(10);
+            doc.text("TechFix Chile - Especialistas en Computación y Celulares", 15, 30);
+            
+            // Datos Folio
+            doc.setTextColor(0, 0, 0);
+            doc.setFontSize(10);
+            doc.text(`Folio: ${folio}`, 160, 50);
+            doc.text(`Fecha: ${new Date().toLocaleDateString('es-CL')}`, 160, 56);
+
+            // Bloque Cliente
+            doc.setFont(undefined, 'bold');
+            doc.text("DATOS DEL CLIENTE", 15, 70);
+            doc.line(15, 72, 195, 72);
+            doc.setFont(undefined, 'normal');
+            doc.text(`Nombre: ${document.getElementById('nombre').value}`, 15, 80);
+            doc.text(`RUT: ${document.getElementById('rut').value}`, 15, 87);
+            doc.text(`Tel: ${document.getElementById('whatsapp').value}`, 15, 94);
+            doc.text(`Tipo: ${document.getElementById('tipoCliente').value}`, 120, 80);
+
+            // Bloque Equipo
+            doc.setFont(undefined, 'bold');
+            doc.text("DETALLES DEL DISPOSITIVO", 15, 110);
+            doc.line(15, 112, 195, 112);
+            doc.setFont(undefined, 'normal');
+            doc.text(`Equipo: ${document.getElementById('marca').value} ${document.getElementById('modelo').value}`, 15, 120);
+            doc.text(`S/N o IMEI: ${document.getElementById('serial').value}`, 15, 127);
+            doc.text(`Batería: ${document.getElementById('bateria').value}%`, 120, 120);
+            doc.text(`Color: ${document.getElementById('color').value}`, 120, 127);
+            doc.text(`Piezas Cambiadas: ${document.getElementById('piezaCambiada').value}`, 15, 134);
+
+            // Checklist
+            doc.setFont(undefined, 'bold');
+            doc.text("CHECKLIST DE RECEPCIÓN", 15, 150);
+            doc.setFont(undefined, 'normal');
+            doc.setFontSize(9);
+            doc.text(obtenerChecks(), 15, 157, { maxWidth: 180 });
+
+            // Falla
+            doc.setFontSize(10);
+            doc.setFont(undefined, 'bold');
+            doc.text("FALLA REPORTADA:", 15, 175);
+            doc.setFont(undefined, 'normal');
+            doc.text(document.getElementById('falla').value || "No descrita", 15, 182, { maxWidth: 180 });
+
+            if (destino === 'cliente') {
+                // T&C Chile
+                doc.setFontSize(9);
+                doc.setFont(undefined, 'bold');
+                doc.text("TÉRMINOS Y CONDICIONES (LEY 19.496 CHILE)", 15, 210);
+                doc.setFontSize(7);
+                const tyc = [
+                    "1. El diagnóstico tiene un plazo de 24 a 72 horas hábiles.",
+                    "2. La empresa NO se responsabiliza por pérdida de información. El cliente debe respaldar sus datos.",
+                    "3. Garantía: 90 días sobre la reparación efectuada, no sobre fallas nuevas o software.",
+                    "4. Abandono: Según Art. 42 Ley 19.496, equipos no retirados en 6 meses pasan a dominio del taller.",
+                    "5. Equipos mojados o con golpes pueden presentar fallas críticas durante la reparación.",
+                    "6. No se entregará el equipo sin este comprobante o el RUT del titular registrado."
+                ];
+                doc.text(tyc, 15, 217);
+                
+                doc.setFontSize(10);
+                doc.text("__________________________", 25, 265);
+                doc.text("Firma Cliente", 40, 272);
+                doc.text("__________________________", 125, 265);
+                doc.text("Sello / Firma Recepción", 135, 272);
+            } else {
+                doc.setFont(undefined, 'bold');
+                doc.text("NOTAS PARA EL TALLER:", 15, 210);
+                doc.setFont(undefined, 'normal');
+                doc.text(document.getElementById('notas').value || "Sin notas adicionales", 15, 217);
+            }
+
+            doc.save(`${folio}_${destino}.pdf`);
+        }
+
+        function enviarWhatsApp() {
+            const f_nom = document.getElementById('nombre').value;
+            const f_equi = document.getElementById('marca').value + " " + document.getElementById('modelo').value;
+            const f_tel = document.getElementById('whatsapp').value;
+            
+            const texto = `*TECHFIX CHILE - COMPROBANTE DE INGRESO*%0A%0A` +
+                          `Estimado(a) *${f_nom}*, su equipo *${f_equi}* ha sido ingresado correctamente.%0A%0A` +
+                          `🔋 *Batería:* ${document.getElementById('bateria').value}%%0A` +
+                          `📝 *Falla:* ${document.getElementById('falla').value}%0A` +
+                          `🔎 *Estado:* ${obtenerChecks()}%0A%0A` +
+                          `Le avisaremos apenas tengamos el diagnóstico listo. ¡Muchas gracias!`;
+            
+            window.open(`https://api.whatsapp.com/send?phone=${f_tel}&text=${texto}`, '_blank');
+        }
+    </script>
+</body>
+</html>
